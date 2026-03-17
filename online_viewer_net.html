@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Z-scan calculator — 532 nm</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: -apple-system, BlinkMacSystemFont, “Segoe UI”, Helvetica, Arial, sans-serif;
+background: #f5f5f2;
+color: #1a1a18;
+padding: 32px 16px;
+min-height: 100vh;
+}
+
+.card {
+background: #ffffff;
+border: 0.5px solid rgba(0,0,0,0.15);
+border-radius: 12px;
+padding: 28px 32px;
+max-width: 760px;
+margin: 0 auto;
+}
+
+h1 {
+font-size: 18px;
+font-weight: 500;
+margin-bottom: 4px;
+color: #1a1a18;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.subtitle {
+font-size: 13px;
+color: #73726c;
+margin-bottom: 24px;
+}
+
+.section-title {
+font-size: 12px;
+font-weight: 500;
+color: #73726c;
+margin: 20px 0 10px;
+border-bottom: 0.5px solid rgba(0,0,0,0.1);
+padding-bottom: 4px;
+text-transform: uppercase;
+letter-spacing: 0.04em;
+}
+
+.param-row {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 12px;
+}
+
+.param-label {
+font-size: 13px;
+color: #5f5e5a;
+min-width: 210px;
+display: flex;
+align-items: center;
+gap: 6px;
+flex-shrink: 0;
+}
+
+.icon {
+width: 16px;
+height: 16px;
+flex-shrink: 0;
+opacity: 0.7;
+}
+
+.icon-metric {
+width: 14px;
+height: 14px;
+opacity: 0.6;
+margin-right: 2px;
+}
+
+input[type=“range”] {
+flex: 1;
+-webkit-appearance: none;
+height: 4px;
+background: #d3d1c7;
+border-radius: 2px;
+outline: none;
+cursor: pointer;
+}
+input[type=“range”]::-webkit-slider-thumb {
+-webkit-appearance: none;
+width: 18px;
+height: 18px;
+background: #1a1a18;
+border-radius: 50%;
+cursor: pointer;
+transition: transform 0.1s;
+}
+input[type=“range”]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type=“range”]::-moz-range-thumb {
+width: 18px; height: 18px;
+background: #1a1a18;
+border: none;
+border-radius: 50%;
+cursor: pointer;
+}
+
+.param-val {
+font-size: 13px;
+font-weight: 500;
+min-width: 72px;
+text-align: right;
+color: #1a1a18;
+}
+
+.unit-toggle {
+display: inline-flex;
+border: 0.5px solid rgba(0,0,0,0.2);
+border-radius: 6px;
+overflow: hidden;
+}
+.unit-btn {
+padding: 2px 8px;
+font-size: 11px;
+cursor: pointer;
+background: transparent;
+border: none;
+color: #73726c;
+font-family: inherit;
+}
+.unit-btn.active {
+background: #f1efe8;
+color: #1a1a18;
+font-weight: 500;
+}
+
+.metrics-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+margin-bottom: 4px;
+}
+.metrics-grid-3 {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 10px;
+margin-bottom: 4px;
+}
+
+.metric {
+background: #f5f5f2;
+border-radius: 8px;
+padding: 10px 14px;
+}
+.metric-label {
+font-size: 11px;
+color: #73726c;
+margin-bottom: 4px;
+display: flex;
+align-items: center;
+gap: 4px;
+}
+.metric-val {
+font-size: 20px;
+font-weight: 500;
+color: #1a1a18;
+}
+.metric-unit {
+font-size: 11px;
+color: #73726c;
+margin-left: 2px;
+}
+
+.alert {
+border-radius: 8px;
+padding: 8px 12px;
+font-size: 12px;
+margin-top: 8px;
+display: flex;
+align-items: flex-start;
+gap: 8px;
+}
+.alert-warn { background: #fef3c7; color: #92400e; }
+.alert-ok   { background: #d1fae5; color: #065f46; }
+
+@media (max-width: 560px) {
+.metrics-grid, .metrics-grid-3 { grid-template-columns: 1fr 1fr; }
+.param-label { min-width: 0; font-size: 12px; }
+.card { padding: 20px 16px; }
+}
+
+@media (prefers-color-scheme: dark) {
+body { background: #1a1a18; color: #e8e6de; }
+.card { background: #2c2c2a; border-color: rgba(255,255,255,0.12); }
+h1 { color: #e8e6de; }
+.subtitle { color: #888780; }
+.section-title { color: #888780; border-bottom-color: rgba(255,255,255,0.1); }
+.param-label { color: #b4b2a9; }
+.param-val { color: #e8e6de; }
+input[type=“range”] { background: #444441; }
+input[type=“range”]::-webkit-slider-thumb { background: #e8e6de; }
+input[type=“range”]::-moz-range-thumb { background: #e8e6de; }
+.unit-toggle { border-color: rgba(255,255,255,0.2); }
+.unit-btn { color: #888780; }
+.unit-btn.active { background: #444441; color: #e8e6de; }
+.metric { background: #1a1a18; }
+.metric-label { color: #888780; }
+.metric-val { color: #e8e6de; }
+.metric-unit { color: #888780; }
+.alert-warn { background: #422006; color: #fcd34d; }
+.alert-ok   { background: #052e16; color: #6ee7b7; }
+}
+</style>
+
+</head>
+<body>
+<div class="card">
+  <h1>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 3v18M3 12h18M7.5 7.5l9 9M16.5 7.5l-9 9"/>
+    </svg>
+    Z-scan calculator
+  </h1>
+  <p class="subtitle">532 nm CW · modello Sheik-Bahae 1990 · lente f = 200 mm (LB4282-B)</p>
+
+  <div class="section-title">Parametri di input</div>
+
+  <div class="param-row">
+    <span class="param-label">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      Lunghezza d'onda λ
+    </span>
+    <input type="range" min="400" max="700" value="532" step="1" id="lam" oninput="calc()">
+    <span class="param-val" id="lam-v">532 nm</span>
+  </div>
+
+  <div class="param-row">
+    <span class="param-label">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 3v18"/>
+      </svg>
+      Focale lente f
+    </span>
+    <input type="range" min="20" max="300" value="200" step="5" id="f" oninput="calc()">
+    <span class="param-val" id="f-v">200 mm</span>
+  </div>
+
+  <div class="param-row">
+    <span class="param-label">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="8"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      Diametro fascio 2w_in
+    </span>
+    <input type="range" min="0.5" max="10" value="1.5" step="0.1" id="d" oninput="calc()">
+    <span class="param-val" id="d-v">1.5 mm</span>
+  </div>
+
+  <div class="param-row">
+    <span class="param-label">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+      Potenza laser P
+    </span>
+    <input type="range" min="1" max="500" value="20" step="1" id="pwr" oninput="calc()">
+    <span class="param-val" id="pwr-v">20 mW</span>
+  </div>
+
+  <div class="param-row">
+    <span class="param-label">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="4" width="16" height="16" rx="2"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+      </svg>
+      Spessore cuvette L
+      <span class="unit-toggle">
+        <button class="unit-btn active" id="btn-mm" onclick="setUnit('mm')">mm</button>
+        <button class="unit-btn" id="btn-cm" onclick="setUnit('cm')">cm</button>
+      </span>
+    </span>
+    <input type="range" id="lcuv" oninput="calc()">
+    <span class="param-val" id="lcuv-v">2.0 mm</span>
+  </div>
+
+  <div class="param-row">
+    <span class="param-label">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2v20M17 7l-5 5-5-5M7 17l5-5 5 5"/>
+      </svg>
+      Assorbanza lineare α
+    </span>
+    <input type="range" min="0.01" max="10" value="0.5" step="0.01" id="alpha" oninput="calc()">
+    <span class="param-val" id="alpha-v">0.50 cm⁻¹</span>
+  </div>
+
+  <div class="section-title">Parametri del fascio focalizzato</div>
+  <div class="metrics-grid" id="beam-metrics"></div>
+
+  <div class="section-title">Condizioni di misura</div>
+  <div class="metrics-grid-3" id="meas-metrics"></div>
+
+  <div id="alerts"></div>
+</div>
+
+<script>
+let currentUnit = 'mm';
+
+function setUnit(u) {
+  currentUnit = u;
+  document.getElementById('btn-mm').classList.toggle('active', u === 'mm');
+  document.getElementById('btn-cm').classList.toggle('active', u === 'cm');
+  const sl = document.getElementById('lcuv');
+  const curVal_m = parseFloat(sl.dataset.meters || 0.002);
+  if (u === 'mm') {
+    sl.min = 0.5; sl.max = 100; sl.step = 0.5;
+    sl.value = (curVal_m * 1000).toFixed(1);
+  } else {
+    sl.min = 0.05; sl.max = 10; sl.step = 0.05;
+    sl.value = (curVal_m * 100).toFixed(2);
+  }
+  calc();
+}
+
+function initSlider() {
+  const sl = document.getElementById('lcuv');
+  sl.min = 0.5; sl.max = 100; sl.step = 0.5;
+  sl.value = 2.0;
+  sl.dataset.meters = 0.002;
+}
+
+function icon(type) {
+  const icons = {
+    waist: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>',
+    rayleigh: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M12 3l-3 9h6l-3 9"/></svg>',
+    intensity: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>',
+    fluence: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8m-4-4h8"/></svg>',
+    scan: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M5 12l4-4m-4 4l4 4m10-4l-4-4m4 4l-4 4"/></svg>',
+    step: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M4 12h16M4 4h16"/></svg>',
+    points: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
+    leff: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+    fresnel: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="2"/></svg>',
+    ratio: '<svg class="icon-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 7l-5 5-5-5"/></svg>'
+  };
+  return icons[type] || '';
+}
+
+function metric(label, val, unit, iconType) {
+  return `<div class="metric">
+    <div class="metric-label">${icon(iconType)}${label}</div>
+    <div class="metric-val">${val}<span class="metric-unit">${unit}</span></div>
+  </div>`;
+}
+
+function alertIcon(type) {
+  if (type === 'warn') {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+  } else {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+  }
+}
+
+function calc() {
+  const lam  = parseFloat(document.getElementById('lam').value) * 1e-9;
+  const f    = parseFloat(document.getElementById('f').value) * 1e-3;
+  const d    = parseFloat(document.getElementById('d').value) * 1e-3;
+  const P    = parseFloat(document.getElementById('pwr').value) * 1e-3;
+  const alph = parseFloat(document.getElementById('alpha').value) * 100;
+
+  const sl   = document.getElementById('lcuv');
+  const rawL = parseFloat(sl.value);
+  const L    = currentUnit === 'mm' ? rawL * 1e-3 : rawL * 1e-2;
+  sl.dataset.meters = L;
+
+  document.getElementById('lam-v').textContent  = document.getElementById('lam').value + ' nm';
+  document.getElementById('f-v').textContent    = document.getElementById('f').value + ' mm';
+  document.getElementById('d-v').textContent    = parseFloat(document.getElementById('d').value).toFixed(1) + ' mm';
+  document.getElementById('pwr-v').textContent  = document.getElementById('pwr').value + ' mW';
+  document.getElementById('lcuv-v').textContent = currentUnit === 'mm'
+    ? rawL.toFixed(1) + ' mm'
+    : rawL.toFixed(2) + ' cm';
+  document.getElementById('alpha-v').textContent = parseFloat(document.getElementById('alpha').value).toFixed(2) + ' cm⁻¹';
+
+  const w_in = d / 2;
+  const w0   = (lam * f) / (Math.PI * w_in);
+  const z0   = Math.PI * w0 * w0 / lam;
+  const I0   = 2 * P / (Math.PI * w0 * w0);
+  const scan = 3 * z0 * 1000;
+  const step = z0 * 1000 / 5;
+  const Leff = (1 - Math.exp(-alph * L)) / alph;
+
+  const Leff_display = currentUnit === 'mm'
+    ? (Leff * 1000).toFixed(3) + ' mm'
+    : (Leff * 100).toFixed(4) + ' cm';
+
+  document.getElementById('beam-metrics').innerHTML =
+    metric('Waist w₀',           (w0*1e6).toFixed(1),  'µm', 'waist') +
+    metric('Rayleigh length z₀', (z0*1000).toFixed(1), 'mm', 'rayleigh') +
+    metric('Intensità picco I₀', (I0/1e6).toFixed(1),  'MW/m²', 'intensity') +
+    metric('Fluenza CW (1 s)',   (I0/1e6).toFixed(1),  'MJ/m²', 'fluence');
+
+  document.getElementById('meas-metrics').innerHTML =
+    metric('Corsa ±3z₀',        scan.toFixed(1),               'mm', 'scan') +
+    metric('Step consigliato',  step.toFixed(2),                'mm', 'step') +
+    metric('N punti (±3z₀)',    Math.ceil(2*scan/step),         'pts', 'points') +
+    `<div class="metric"><div class="metric-label">${icon('leff')}L_eff campione</div><div class="metric-val">${Leff_display}</div></div>` +
+    metric('Numero di Fresnel', (w0*w0/(lam*f)).toFixed(2), '', 'fresnel') +
+    metric('z₀ / L cuvette',   (z0/L).toFixed(1),         '×', 'ratio');
+
+  let html = '';
+  if (z0/L < 5)
+    html += `<div class="alert alert-warn">${alertIcon('warn')}<span>Attenzione: z₀/L = ${(z0/L).toFixed(1)} — condizione thin-sample non soddisfatta. Il fitting standard ha validità ridotta. Usa cuvette più sottile o lente con f maggiore.</span></div>`;
+  else
+    html += `<div class="alert alert-ok">${alertIcon('ok')}<span>Condizione thin sample OK (z₀/L = ${(z0/L).toFixed(1)} &gt; 5).</span></div>`;
+  if (step < 0.05)
+    html += `<div class="alert alert-warn">${alertIcon('warn')}<span>Step consigliato ${step.toFixed(3)} mm — al limite della slitta manuale. Considera motorizzazione o aumenta f.</span></div>`;
+  if (I0 > 1e10)
+    html += `<div class="alert alert-warn">${alertIcon('warn')}<span>I₀ = ${(I0/1e9).toFixed(1)} GW/m² — potenziale danno al campione con CW. Verifica stabilità termica delle NPs.</span></div>`;
+  document.getElementById('alerts').innerHTML = html;
+}
+
+initSlider();
+calc();
+</script>
+
+</body>
+</html>
